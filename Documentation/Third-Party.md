@@ -4,8 +4,8 @@ The repository's top-level GPL-3.0 licence is retained. The vendored and externa
 
 | Component | Provenance / notice |
 |---|---|
-| Lua 5.4.9 | [Lua.org](https://www.lua.org/); original copyright and permission notice in [src/crowlua/LICENSE.txt](../Firmware/Macintosh_755_CrowPanel/src/crowlua/LICENSE.txt). |
-| DOOM engine port | [ESP32P4DOOM](https://github.com/alexkid77/ESP32P4DOOM), based on the id Software engine and DoomGeneric/Chocolate Doom contributors. Existing GPL licence and attribution retained in [src/crowdoom/LICENSE.txt](../Firmware/Macintosh_755_CrowPanel/src/crowdoom/LICENSE.txt) and [UPSTREAM.txt](../Firmware/Macintosh_755_CrowPanel/src/crowdoom/UPSTREAM.txt). Individual source notices remain unchanged. No WAD/game data in the repository. |
+| Lua 5.4.9 | [Lua.org](https://www.lua.org/); original copyright and permission notice in [src/crowlua/LICENSE.txt](../Firmware/CrOs/src/crowlua/LICENSE.txt). |
+| DOOM engine port | [ESP32P4DOOM](https://github.com/alexkid77/ESP32P4DOOM), based on the id Software engine and DoomGeneric/Chocolate Doom contributors. Existing GPL licence and attribution retained in [src/crowdoom/LICENSE.txt](../Firmware/CrOs/src/crowdoom/LICENSE.txt) and [UPSTREAM.txt](../Firmware/CrOs/src/crowdoom/UPSTREAM.txt). Individual source notices remain unchanged. No WAD/game data in the repository. |
 | Espressif configuration headers | Supplied esp_panel_*_conf.h and esp_utils_conf.h files retain their Apache-2.0 identifiers and copyright headers. |
 | LVGL and Arduino-ESP32 dependencies | Installed separately; version and licensing inventory pending verification. |
 | Field Library importer | Converts locally provided compatible reference collections. No reference articles are distributed. Consult the [upstream project](https://github.com/everyday3d/esp32-cyd-survival-wiki) and original publishers for the applicable terms. |

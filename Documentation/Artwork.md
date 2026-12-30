@@ -22,6 +22,6 @@ The original CroS geometric artwork, including the INT/EXT disk icons and the or
 
 To regenerate the replacement sprites (Python 3 and Pillow required):
 
-    python3 Tools/generate_public_art.py Firmware/Macintosh_755_CrowPanel --packages-dir Packages
+    python3 Tools/generate_public_art.py Firmware/CrOs --packages-dir Packages
 
 Regenerate in a clean working tree and inspect changes before committing. The artwork generator operates on the public source arrays; it does not read or redistribute the supplied reference images.

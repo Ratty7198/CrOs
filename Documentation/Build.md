@@ -1,6 +1,6 @@
 # Build configuration (development V5.9.85)
 
-Open Firmware/Macintosh_755_CrowPanel/Macintosh_755_CrowPanel.ino in Arduino IDE, keeping all sketch headers and the recursive src/ folder together. This is the real uploaded source, not a test fixture. The public variant differs only in its original replacement art assets.
+Open Firmware/CrOs/CrOs.ino in Arduino IDE, keeping all sketch headers and the recursive src/ folder together. This is the real uploaded source, not a test fixture. The public variant differs only in its original replacement art assets.
 
 ## Target
 
