@@ -2,7 +2,7 @@
 
 ## Current status
 
-There is no verified public firmware build yet. This document describes the planned distribution process rather than a working set of flashing commands. Do not use the source of a different ESP32 board or flash a generic partition image.
+An exported firmware candidate has passed offline image checks. It has not yet been approved for a public release. See [candidate verification](Firmware-Candidate.md) for the image layout. Do not use the source of a different ESP32 board or flash a generic partition image.
 
 ## First installation (planned)
 
@@ -12,9 +12,9 @@ There is no verified public firmware build yet. This document describes the plan
 4. Follow the release's verified flashing method, offsets and settings.
 5. After boot, configure your own settings and mount a FAT32 SD card for external packages.
 
-The release will state whether it contains a merged full-flash image or separate bootloader, partition and application binaries, and will identify the correct flash addresses. These details cannot be guessed from a file extension.
+The supplied candidate is a single merged 16 MiB full-flash image, with the original bootloader at 0x2000 and app at 0x10000 inside the image. Its write address is 0x0. It covers the entire internal flash and will erase existing internal files and settings; remove and back up the SD card before first installation. A verified release asset and hardware-tested instructions are still pending.
 
-## Building from source (planned)
+## Building from source
 
 The real sketch and hardware/partition files are in Firmware/CrOs. See [Build](Build.md) for the current configuration. Exact dependency versions and the public artwork build must still be verified on the development hardware. Keep personal Wi-Fi and mail credentials in the device's settings, never in the source repository.
 

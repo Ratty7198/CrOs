@@ -5,10 +5,12 @@
 - [ ] Confirm the public release version and tested CrowPanel board revision.
 - [x] Import the owner-supplied Arduino sketch and real board/partition configuration; exclude test fixtures and private data.
 - [x] Generate original replacement artwork for assets with unclear redistribution permissions.
-- [ ] Confirm all dependency versions and compile the public artwork variant on the CrowPanel.
+- [x] Compile the public artwork variant for the CrowPanel; verify exported binary and partition integrity.
+- [ ] Confirm remaining dependency versions.
 - [ ] Verify touch, battery monitoring, SD insertion/ejection, application installation and settings retention on hardware.
 - [ ] Verify material third-party licence terms and include notices for firmware libraries and artwork.
-- [ ] Export and verify the flashable binary and publish its SHA-256 checksum with board-specific instructions.
+- [x] Export and inspect a merged full-flash binary; confirm offsets and checksum.
+- [ ] Approve the final distributable binary and publish its SHA-256 checksum with hardware-tested instructions.
 - [ ] Add real screenshots, build and installation documentation.
 - [ ] Publish the first tagged GitHub Release.
 
