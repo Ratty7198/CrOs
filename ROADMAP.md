@@ -13,9 +13,11 @@
 - [ ] Verify material third-party licence terms and include notices for firmware libraries and artwork.
 - [x] Export and inspect a merged full-flash binary; confirm offsets and checksum.
 - [x] Restore owner-approved original boot screen and icons after owner feedback.
-- [ ] Clean rebuild with anonymised diagnostic source paths; one cached core path remains.
-- [ ] Approve the final distributable binary and publish its SHA-256 checksum with hardware-tested instructions.
-- [ ] Add real screenshots, build and installation documentation.
+- [x] Clean rebuild with anonymised diagnostic source paths; verify removal of cached core path.
+- [x] Verify the final exported merged image and document its SHA-256 checksum.
+- [ ] Publish the image and checksum as release assets; confirm a blank-flash install.
+- [x] Add build and installation documentation.
+- [ ] Add real screenshots.
 - [ ] Publish the first tagged GitHub Release.
 
 ## After initial beta

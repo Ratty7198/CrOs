@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — first public beta preparation
+## v0.1.0-beta — first public beta
 
 - Established a separate ESP32-P4/LVGL desktop project with system utilities and external CSP application support.
 - Added package-specific data storage, native Lua application views and optional custom application icons.
@@ -13,4 +13,4 @@
 
 - Automatic battery status after the desktop is ready: read-only LVGL monitor, charging/in-use icons from valid controller readings, low icon below 15% and blinking at 10% or lower; fitted confirmation remains necessary for alert notifications.
 
-The first public release is planned as v0.1.0-beta. The owner confirmed the automatic icon on hardware. A final clean anonymised build is pending.
+The owner confirmed the automatic icon on hardware. The clean rebuilt image passed offline verification and contains no home-directory compiler paths. Installation on blank flash and wider hardware testing remain beta tasks.

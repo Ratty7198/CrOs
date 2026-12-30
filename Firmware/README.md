@@ -6,4 +6,4 @@ The original artwork supplied by the owner is restored following the owner’s c
 
 See [Build](../Documentation/Build.md), [Artwork](../Documentation/Artwork.md), and [Third-party notices](../Documentation/Third-Party.md).
 
-**Release status:** source reviewed and all 89 host regression groups passed. The restored-artwork build with automatic battery status compiled and was confirmed on the target panel. A clean rebuild is needed to remove one remaining compiler diagnostic path before publishing a binary. Do not flash unknown binaries.
+**Release status:** source reviewed and all 89 host regression groups passed. The restored-artwork build with automatic battery status compiled and was confirmed on the target panel. The final clean build removed the remaining compiler diagnostic path and passed offline image verification. See the [firmware verification](../Documentation/Firmware-Candidate.md) for the verified digest. Do not flash unknown binaries.
