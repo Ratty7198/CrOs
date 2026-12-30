@@ -1,4 +1,4 @@
-# CroS
+# CrOs
 
 **A lightweight, system 7 homage desktop environment for the Elecrow CrowPanel Advance 10.1.**
 
@@ -6,7 +6,7 @@ CroS is an original embedded desktop project for the ESP32-P4, inspired by the s
 
 ## Release status
 
-The first public beta is being prepared. The latest development revision is V5.9.85; the first planned public release is v0.1.0-beta. The owner's actual development sketch is now included with original public-release replacement artwork. All 89 host regression groups passed. The public-artwork sketch has compiled and the exported firmware candidate passed offline image and partition verification. The owner reports that the candidate runs on the CrowPanel, but the boot screen and icons need further work. The final artwork, anonymised rebuild and release approval are pending. There is no downloadable firmware release yet.
+The first public beta, **v0.1.0-beta**, is being prepared from development revision V5.9.85 plus the automatic battery-status fix. The owner-approved original branding and icons are restored. All 89 host regression groups passed, and the owner confirmed the new build shows battery status automatically on the target CrowPanel. The application and full-flash image passed offline integrity checks. The final clean rebuild to remove a remaining compiler diagnostic path is pending; no public firmware binary has been published yet. See [candidate verification](Documentation/Firmware-Candidate.md).
 
 ## Target hardware
 
@@ -51,7 +51,7 @@ These packages are available for review while the firmware release is prepared. 
 
 ## Installation
 
-See [installation preparation](Documentation/Installation.md), [build configuration](Documentation/Build.md) and [artwork notes](Documentation/Artwork.md). The eventual first release will provide a verified flashable binary and instructions for the target board. Do not flash unverified files or partition images.
+See [installation preparation](Documentation/Installation.md), [build configuration](Documentation/Build.md) and [artwork notes](Documentation/Artwork.md). The first release will provide a single 16 MiB merged flash image and board-specific instructions. The full image is for first installation only and overwrites internal storage. Do not flash unverified files or partition images.
 
 ## Licence
 

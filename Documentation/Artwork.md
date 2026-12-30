@@ -1,27 +1,9 @@
-# Public-release artwork
+# CrOs artwork
 
-The personal development build is unchanged. For the public source release, the owner requested original replacement artwork wherever redistribution permissions were unclear.
+The owner reviewed the replacement-artwork test build, preferred the original CrOs branding and icon style, and confirmed that the supplied artwork is approved for redistribution. The original eleven native artwork headers and both custom CSP icon masks have therefore been restored byte for byte from the supplied development material. The original boot screen, system settings tiles, desktop and application icons are retained. No engine or app behaviour was changed, and the owner's personal build was not modified.
 
-Tools/generate_public_art.py creates the replacement artwork from original geometric shapes, with no image inputs or external icon font. The public variant substitutes 69 native sprites and an original CroS boot wordmark; To Do and Field Library also receive original 48×48 monochrome CSP icon masks. The underlying image descriptors, dimensions, pixel formats, launcher names and app functions are preserved. The DOOM launcher uses a generic original gate-and-target graphic rather than the previous wordmark; the engine and game behaviour are unchanged.
+Original artwork headers are under [Firmware/CrOs](../Firmware/CrOs/); the restored To Do and Field Library masks are in their respective package AppData folders. The owner-supplied DOOM launcher wordmark is retained on the basis of the owner's permission confirmation; the mark and other third-party artwork remain subject to their respective rights and terms. No commercial WADs, ROMs, BIOS files or reference collections are included.
 
-Replacement header files:
+The optional [replacement-art generator](../Tools/generate_public_art.py) is retained as an alternative asset tool, not part of the default build. Running it will overwrite the restored sprites and CSP icon artwork, so run it only on a separate copy if another design is desired.
 
-- CrowBatteryArt.h
-- CrowBootArt.h
-- CrowCoreArt.h
-- CrowDesktopArt.h
-- CrowFileArt.h (folder/package art only)
-- CrowGamesArt.h
-- CrowLauncherArt.h
-- CrowNativeDoomArt.h
-- CrowSystemArt.h
-- CrowSystemFolderArt.h
-- CrowVolumeArt.h (sound sprite only; original desktop disk icons retained)
-
-The original CroS geometric artwork, including the INT/EXT disk icons and the original Field Library category and Weather artwork, remains. The previous standalone artwork file, legacy update scripts and ROM binaries are not distributed in this public source snapshot.
-
-To regenerate the replacement sprites (Python 3 and Pillow required):
-
-    python3 Tools/generate_public_art.py Firmware/CrOs --packages-dir Packages
-
-Regenerate in a clean working tree and inspect changes before committing. The artwork generator operates on the public source arrays; it does not read or redistribute the supplied reference images.
+Known third-party artwork provenance is recorded in [Third-party notices](Third-Party.md). The project licence does not purport to grant rights to third-party trademarks or relicense artwork whose original terms differ.

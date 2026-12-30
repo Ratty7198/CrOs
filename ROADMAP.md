@@ -3,16 +3,17 @@
 ## First public beta
 
 - [x] Choose v0.1.0-beta as the first public version.
-- [ ] Confirm the exact supported CrowPanel board revision at release.
+- [x] Define support target: CrowPanel Advance 10.1 V1.3, 16 MiB flash/32 MB PSRAM.
 - [x] Import the owner-supplied Arduino sketch and real board/partition configuration; exclude test fixtures and private data.
 - [x] Generate original replacement artwork for assets with unclear redistribution permissions.
 - [x] Compile the public artwork variant for the CrowPanel; verify exported binary and partition integrity.
 - [ ] Confirm remaining dependency versions.
-- [ ] Verify touch, battery monitoring, SD insertion/ejection, application installation and settings retention on hardware.
+- [x] Owner confirmed automatic battery icon on the development panel.
+- [ ] Complete broader hardware/blank-flash beta testing and document results.
 - [ ] Verify material third-party licence terms and include notices for firmware libraries and artwork.
 - [x] Export and inspect a merged full-flash binary; confirm offsets and checksum.
-- [ ] Polish the public boot screen and icons after owner feedback.
-- [ ] Rebuild with anonymised diagnostic source paths.
+- [x] Restore owner-approved original boot screen and icons after owner feedback.
+- [ ] Clean rebuild with anonymised diagnostic source paths; one cached core path remains.
 - [ ] Approve the final distributable binary and publish its SHA-256 checksum with hardware-tested instructions.
 - [ ] Add real screenshots, build and installation documentation.
 - [ ] Publish the first tagged GitHub Release.

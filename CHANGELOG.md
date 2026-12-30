@@ -9,6 +9,8 @@
 - Added release-preparation documentation and application source packages.
 
 - Imported the owner-supplied development sketch and its real partition configuration.
-- Generated original public-release replacements for artwork with unclear redistribution permission, maintaining all engine and app functionality.
+- Tested alternate original replacement artwork; restored the owner-approved original CrOs boot screen and native icons following owner review, maintaining all engine and app functionality.
 
-The compatible flashable firmware, final public version and hardware validation results are pending.
+- Automatic battery status after the desktop is ready: read-only LVGL monitor, charging/in-use icons from valid controller readings, low icon below 15% and blinking at 10% or lower; fitted confirmation remains necessary for alert notifications.
+
+The first public release is planned as v0.1.0-beta. The owner confirmed the automatic icon on hardware. A final clean anonymised build is pending.

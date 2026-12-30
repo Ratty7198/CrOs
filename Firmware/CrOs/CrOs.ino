@@ -677,6 +677,9 @@ void setup() {
   crowBoot::step(96,"LoRa service initialised");
   crowBluetooth::init();
   crowBoot::finish();
+  lock_ui();
+  crowBattery::scheduleAutomatic();
+  unlock_ui();
 }
 
 void loop() {

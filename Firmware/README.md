@@ -2,8 +2,8 @@
 
 The CrOs/ folder contains the actual Arduino sketch supplied by the project owner, with its hardware configuration and 16 MB partition CSV. It is based on development revision V5.9.85.
 
-This public-release variant uses original replacement artwork for icons and marks whose redistribution permission was unclear. The sketch, hardware drivers, app code, partition layout and vendored engine/runtime source are otherwise unchanged from the supplied snapshot.
+The original artwork supplied by the owner is restored following the owner’s confirmation of redistribution permission. The 342 firmware files match the supplied development snapshot except for the renamed sketch and the tested CrOs.ino / CrowBattery.h battery-status update.
 
 See [Build](../Documentation/Build.md), [Artwork](../Documentation/Artwork.md), and [Third-party notices](../Documentation/Third-Party.md).
 
-**Release status:** source reviewed and all 89 host regression groups passed; physical compilation and flash verification of this artwork variant remain pending. The compiled full-flash image has not yet been supplied. Do not flash unknown binaries.
+**Release status:** source reviewed and all 89 host regression groups passed. The restored-artwork build with automatic battery status compiled and was confirmed on the target panel. A clean rebuild is needed to remove one remaining compiler diagnostic path before publishing a binary. Do not flash unknown binaries.

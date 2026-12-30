@@ -1,8 +1,9 @@
 #pragma once
 #include "CrowBatteryBus.h"
 #include "CrowBatteryArt.h"
-// Trial of live monitoring. No I2C activity at boot or from the Arduino loop.
-// All transactions use the V5.9.82 verified bus and LVGL task.
+// Start the existing read-only monitor after the desktop is ready. No I2C
+// activity during boot or from the Arduino loop. All transactions retain the
+// verified V5.9.82 bus and LVGL task, 30s period, and fail-stop behaviour.
 namespace crowBattery {
 using namespace crowBatteryMonitor;
 static retro::BarGlyph glyph;
@@ -16,18 +17,21 @@ static bool monitoring=false,fitted=false,hasRecord=false;
 static uint32_t rawMv=0;
 static uint8_t rawPercent=0,rawCharge=0,nextRegister=4,record[RECORD_SIZE]={};
 static const char *failure="Battery communication failed";
-static lv_timer_t *readTimer=nullptr,*pollTimer=nullptr,*blinkTimer=nullptr;
-static constexpr uint32_t kMonitorPeriodMs=30000,kStepPeriodMs=100;
-static bool verified(){return fitted&&hasRecord&&current.result==Result::Ready;}
+static lv_timer_t *readTimer=nullptr,*pollTimer=nullptr,*blinkTimer=nullptr,*autoStartTimer=nullptr;
+static constexpr uint32_t kMonitorPeriodMs=30000,kStepPeriodMs=100,kAutoStartDelayMs=8000;
+// Valid controller data is enough for an estimated status icon, not proof of
+// a physically fitted battery. Keep manual confirmation for alert eligibility.
+static bool sampleReady(){return hasRecord&&current.result==Result::Ready;}
+static bool verified(){return fitted&&sampleReady();}
 static const lv_image_dsc_t* icon(){
   using namespace crowBatteryArt;
-  if(!monitoring||!verified()||current.charge==Charge::Unknown)return &unknown;
+  if(!monitoring||!sampleReady()||current.charge==Charge::Unknown)return &unknown;
   if(current.charge==Charge::Charging)return &charging;
   if(current.percent<15)return &low;
   return &normal;
 }
 static bool shouldBlink(){
-  return monitoring&&verified()&&current.charge==Charge::NotCharging&&current.percent<=10;
+  return monitoring&&sampleReady()&&current.charge==Charge::NotCharging&&current.percent<=10;
 }
 static void blinkTick(lv_timer_t*){
   if(!glyph.obj)return;
@@ -41,7 +45,7 @@ static const char* chargeText(){
 }
 static void stopTimer(lv_timer_t*&t){if(t){auto*old=t;t=nullptr;lv_timer_delete(old);}}
 static void stopAll(){
-  stopTimer(readTimer);stopTimer(pollTimer);stopTimer(blinkTimer);
+  stopTimer(autoStartTimer);stopTimer(readTimer);stopTimer(pollTimer);stopTimer(blinkTimer);
   monitoring=false;warnings=WarningTracker{};
 }
 static void render(){
@@ -49,7 +53,7 @@ static void render(){
   if(glyph.obj&&!shouldBlink())lv_obj_clear_flag(glyph.obj,LV_OBJ_FLAG_HIDDEN);
   if(!win)return;
   char b[96];
-  const bool ready=verified();
+  const bool ready=sampleReady();
   if(ready){
     snprintf(b,sizeof(b),"%u%% estimated",unsigned(current.percent));networkLabel(level,b);
     snprintf(b,sizeof(b),"%u.%03u V (reported)",unsigned(current.mv/1000),unsigned(current.mv%1000));networkLabel(voltage,b);
@@ -63,7 +67,6 @@ static void render(){
     }else networkLabel(voltage,"Voltage unavailable");
     if(stage==Stage::Failed)networkLabel(status,failure);
     else if(stage==Stage::Reading&&!hasRecord)networkLabel(status,"Reading battery registers...");
-    else if(!fitted)networkLabel(status,"Battery not declared fitted");
     else if(hasRecord)networkLabel(status,"Battery reading unverified");
     else networkLabel(status,"No battery reading yet");
   }
@@ -72,7 +75,8 @@ static void render(){
   const bool config=crowBatteryBus::configured();
   const char* hint=!config?"Unverified touch bus. No reads allowed.":
       stage==Stage::Failed?"Stopped until reboot. No automatic retries.":
-      !fitted?(monitoring?"Monitoring every 30s. Battery alerts disabled.":"Monitor off. Set Battery Fitted only if one is installed."):
+      autoStartTimer?"Automatic monitor starts shortly after boot.":
+      !fitted?(monitoring?"Automatic status, every 30s. Set Battery Fitted to enable alerts.":"Monitor off. Set Battery Fitted only if one is installed."):
       !ready&&hasRecord?(monitoring?"Reading outside accepted range; monitoring stays on.":"Reading outside accepted range. No charge estimate."):
       monitoring?"Monitoring every 30s. Charge and voltage are estimates.":
       hasRecord?"Last manual snapshot. Live alerts off.":"Read once or start monitoring for this session.";
@@ -116,7 +120,7 @@ static void readStep(lv_timer_t*){
   // Do not expand the accepted battery range or infer battery presence.
   Serial.printf("[CroS Battery] %s: raw=%lu mV, raw percent=%u, charger code=%u; %s\n",
     monitoring?"Monitor":"Snapshot",(unsigned long)rawMv,unsigned(rawPercent),unsigned(rawCharge),
-    !fitted?"battery not declared fitted":current.result!=Result::Ready?"unverified reading":chargeText());
+    current.result!=Result::Ready?"unverified reading":chargeText());
   warnIfQualified();render();
 }
 static void beginRead(){
@@ -127,19 +131,38 @@ static void beginRead(){
 }
 static void readBattery(lv_event_t*){if(!monitoring)beginRead();}
 static void pollTick(lv_timer_t*){if(monitoring)beginRead();}
-static void toggleMonitor(lv_event_t*){
-  if(stage==Stage::Failed||!crowBatteryBus::configured())return;
-  if(monitoring){
-    stopAll();stage=hasRecord?Stage::Sampled:Stage::Idle;
-    Serial.println("[CroS Battery] Monitor stopped by user.");render();return;
-  }
-  if(stage==Stage::Reading)return;
+static void startMonitor(){
+  if(monitoring||stage==Stage::Failed||stage==Stage::Reading||!crowBatteryBus::configured())return;
+  stopTimer(autoStartTimer);
   monitoring=true;hasRecord=false;current=Sample{};warnings=WarningTracker{};
   pollTimer=lv_timer_create(pollTick,kMonitorPeriodMs,nullptr);
   blinkTimer=lv_timer_create(blinkTick,500,nullptr);
   if(!pollTimer||!blinkTimer){fail("Could not allocate monitor timers");return;}
   Serial.println("[CroS Battery] Monitor started for this boot, one sample every 30 seconds.");
   beginRead();
+}
+static void automaticStartTick(lv_timer_t*){
+  // A manual Read Once may already be in progress; let it finish.
+  if(stage==Stage::Reading)return;
+  stopTimer(autoStartTimer);
+  startMonitor();render();
+}
+// Called once under the UI lock after crowBoot::finish(). Only schedules a
+// timer; never accesses the touch bus here, during setup, or in loop().
+static void scheduleAutomatic(){
+  if(autoStartTimer||monitoring||stage==Stage::Failed||!crowBatteryBus::configured())return;
+  autoStartTimer=lv_timer_create(automaticStartTick,kAutoStartDelayMs,nullptr);
+  if(!autoStartTimer){Serial.println("[CroS Battery] Automatic start timer unavailable; manual start remains available.");return;}
+  Serial.printf("[CroS Battery] Automatic monitor scheduled in %lu ms.\n",(unsigned long)kAutoStartDelayMs);
+  render();
+}
+static void toggleMonitor(lv_event_t*){
+  if(stage==Stage::Failed||!crowBatteryBus::configured())return;
+  if(monitoring){
+    stopAll();stage=hasRecord?Stage::Sampled:Stage::Idle;
+    Serial.println("[CroS Battery] Monitor stopped by user.");render();return;
+  }
+  startMonitor();
 }
 static void toggleFitted(lv_event_t*){
   if(stage==Stage::Reading||stage==Stage::Failed)return;
@@ -180,7 +203,7 @@ static void open(){
 }
 static void createMenu(lv_obj_t*bar,lv_event_cb_t cb){
   retro::makeStatusIcon(glyph,bar,5,&crowBatteryArt::unknown,cb);
-  Serial.printf("[CroS Battery] Monitor off at boot; host=%d SDA=%d SCL=%d configured=%s. No startup reads.\n",
+  Serial.printf("[CroS Battery] Host=%d SDA=%d SCL=%d configured=%s. No reads until desktop ready.\n",
                 crowBatteryBus::kHost,crowBatteryBus::kTouchSda,crowBatteryBus::kTouchScl,crowBatteryBus::configured()?"yes":"no");
 }
 // No independent task can use the I2C bus.
