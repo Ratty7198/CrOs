@@ -6,7 +6,7 @@ CroS is an original embedded desktop project for the ESP32-P4, inspired by the s
 
 ## Release status
 
-**v0.1.0-beta** is the first public source milestone, based on development revision V5.9.85 plus the automatic battery-status fix. The owner-approved original branding and icons are retained. All 89 host regression groups passed, and the owner confirmed the automatic battery icon on the development CrowPanel. The clean rebuilt application and full-flash image passed offline checks, including the removal of local compiler diagnostic paths. The verified firmware will be distributed via [GitHub Releases](https://github.com/Ratty7198/CrOs/releases). See [firmware verification](Documentation/Firmware-Candidate.md) for the exact checksum and beta limitations.
+[**v0.1.0-beta**](https://github.com/Ratty7198/CrOs/releases/tag/v0.1.0-beta) is the first public pre-release, based on development revision V5.9.85 plus the automatic battery-status fix. The owner-approved original branding and icons are retained. All 89 host regression groups passed, and the owner confirmed the automatic battery icon on the development CrowPanel. The clean rebuilt application and full-flash image passed offline checks, including the removal of local compiler diagnostic paths. The verified firmware and SHA-256 checksum are available in the [first public beta release](https://github.com/Ratty7198/CrOs/releases/tag/v0.1.0-beta). See [firmware verification](Documentation/Firmware-Candidate.md) for the exact checksum and beta limitations.
 
 ## Target hardware
 
