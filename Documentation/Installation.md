@@ -16,7 +16,7 @@ The release will state whether it contains a merged full-flash image or separate
 
 ## Building from source (planned)
 
-The complete sketch, precise dependency versions, board configuration, flash size, PSRAM setting, partition CSV and build instructions must be verified on the development hardware first. Keep personal Wi-Fi and mail credentials in the device's settings, never in the source repository.
+The real sketch and hardware/partition files are in Firmware/Macintosh_755_CrowPanel. See [Build](Build.md) for the current configuration. Exact dependency versions and the public artwork build must still be verified on the development hardware. Keep personal Wi-Fi and mail credentials in the device's settings, never in the source repository.
 
 ## Installing CSP packages
 

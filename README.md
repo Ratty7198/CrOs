@@ -6,7 +6,7 @@ CroS is an original embedded desktop project for the ESP32-P4, inspired by the s
 
 ## Release status
 
-The first public beta is being prepared. The latest development revision is V5.9.85; a public version number has not yet been finalised. The source snapshot and flashable firmware will be added after verification against the working CrowPanel. There is no downloadable firmware release yet.
+The first public beta is being prepared. The latest development revision is V5.9.85; a public version number has not yet been finalised. The owner's actual development sketch is now included with original public-release replacement artwork. All 89 host regression groups passed. Hardware build and flash verification and the release binary are pending. There is no downloadable firmware release yet.
 
 ## Target hardware
 
@@ -42,7 +42,7 @@ These packages are available for review while the firmware release is prepared. 
 
 ## Repository
 
-- [Firmware](Firmware/) — verified Arduino sketch and hardware configuration to be added.
+- [Firmware](Firmware/) — Arduino sketch and real hardware/partition configuration.
 - [Documentation](Documentation/) — installation status, user guide and CSP developer guide.
 - [Packages](Packages/) — optional CSP applications, independent of the firmware.
 - [Tools](Tools/) — desktop-side preparation tools.
@@ -51,7 +51,7 @@ These packages are available for review while the firmware release is prepared. 
 
 ## Installation
 
-See [installation preparation](Documentation/Installation.md). The eventual first release will provide a verified flashable binary and instructions for the target board. Do not flash unverified files or partition images.
+See [installation preparation](Documentation/Installation.md), [build configuration](Documentation/Build.md) and [artwork notes](Documentation/Artwork.md). The eventual first release will provide a verified flashable binary and instructions for the target board. Do not flash unverified files or partition images.
 
 ## Licence
 
