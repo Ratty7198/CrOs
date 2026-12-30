@@ -15,10 +15,11 @@
 - [x] Restore owner-approved original boot screen and icons after owner feedback.
 - [x] Clean rebuild with anonymised diagnostic source paths; verify removal of cached core path.
 - [x] Verify the final exported merged image and document its SHA-256 checksum.
-- [ ] Publish the image and checksum as release assets; confirm a blank-flash install.
+- [x] Publish the image and checksum as release assets.
+- [ ] Confirm a blank-flash install.
 - [x] Add build and installation documentation.
 - [ ] Add real screenshots.
-- [ ] Publish the first tagged GitHub Release.
+- [x] Publish the [first tagged GitHub pre-release (v0.1.0-beta)](https://github.com/Ratty7198/CrOs/releases/tag/v0.1.0-beta).
 
 ## After initial beta
 
