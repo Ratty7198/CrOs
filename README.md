@@ -1,6 +1,6 @@
 # CroS
 
-**A lightweight, retro-inspired desktop environment for the Elecrow CrowPanel Advance 10.1.**
+**A lightweight, system 7 homage desktop environment for the Elecrow CrowPanel Advance 10.1.**
 
 CroS is an original embedded desktop project for the ESP32-P4, inspired by the simplicity of early graphical desktop environments. It runs using Arduino and LVGL, without a general-purpose operating system. It is not Apple system software and is not affiliated with Apple or Elecrow.
 
