@@ -1,0 +1,329 @@
+CSP/2
+id=todo
+name=To Do
+version=1.1
+runtime=lua
+assets=read
+state=local
+---
+if not cros.checklist then
+    cros.text("To Do 1.1 needs the CroS V5.9.85 update.")
+    cros.document("Update CroS and reopen To Do. Your existing lists are untouched.")
+    return
+end
+local MAX_LISTS, MAX_TASKS, MAX_TEXT, MAX_NAME, PAGE = 8,32,96,32,4
+local INDEX_MAGIC, OLD_MAGIC, LIST_MAGIC = "CROS-TODO-INDEX/1","CROS-TODO-LIST/1","CROS-TODO-LIST/2"
+local names,tasks={},{}
+local index_snapshot,list_snapshot,active
+local problem,selected,pending_delete,pending_nav
+local mode,filter,page,visible_rows="tasks",1,1,{}
+local list_intent,list_edit=nil,nil
+local filters={"All","Open","Done"}
+local task_buttons={"Add","Save","Priority","Delete","Filter","Lists"}
+local list_buttons={"New List","Rename","Delete Empty","Cancel","Filter Tasks","Back to Tasks"}
+local entry=cros.input("Task / list name","")
+local note=cros.input("Note","")
+local function clean(s)
+    local a,b=1,#s
+    while a<=b and s:byte(a)==32 do a=a+1 end
+    while b>=a and s:byte(b)==32 do b=b-1 end
+    return s:sub(a,b)
+end
+local function valid_text(s,limit,allow_empty)
+    return #s<=limit and (allow_empty or (#s>0 and clean(s)~="")) and
+        not cros.contains(s,"\t") and not cros.contains(s,"\r") and not cros.contains(s,"\n")
+end
+local function state_of(lines) return table.concat(lines,"\n").."\n" end
+local function path(i) return "list-"..i..".txt" end
+local function read_index()
+    local lines=cros.asset_lines("state.txt")
+    if not lines or #lines~=MAX_LISTS+1 or lines[1]~=INDEX_MAGIC then return nil end
+    local out,seen={},{}
+    for i=1,MAX_LISTS do
+        local n=lines[i+1]
+        if n~="-" then
+            if not valid_text(n,MAX_NAME,false) or seen[n:lower()] then return nil end
+            seen[n:lower()]=true
+        end
+        out[i]=n
+    end
+    return out,state_of(lines)
+end
+local function read_list(slot)
+    local lines=cros.asset_lines(path(slot))
+    if not lines or #lines<1 then return nil end
+    local old=lines[1]==OLD_MAGIC
+    if not old and lines[1]~=LIST_MAGIC then return nil end
+    local step=old and 1 or 2
+    if (#lines-1)%step~=0 or (#lines-1)/step>MAX_TASKS then return nil end
+    local out={}
+    for i=2,#lines,step do
+        local line=lines[i]
+        local done,high,name=line:sub(1,1),line:sub(3,3),line:sub(5)
+        if (done~="0" and done~="1") or (high~="0" and high~="1") or
+           line:sub(2,2)~="|" or line:sub(4,4)~="|" or not valid_text(name,MAX_TEXT,false) then return nil end
+        local detail=""
+        if not old then
+            if lines[i+1]:sub(1,2)~="N|" then return nil end
+            detail=lines[i+1]:sub(3)
+            if not valid_text(detail,MAX_TEXT,true) then return nil end
+        end
+        out[#out+1]={name=name,note=detail,done=done=="1",high=high=="1"}
+    end
+    return out,state_of(lines)
+end
+local function visible(t)
+    return filter==1 or (filter==2 and not t.done) or (filter==3 and t.done)
+end
+local function inputs(a,b)
+    cros.set(entry,a or "");cros.set(note,b or "")
+end
+local function task_dirty()
+    local t=selected and tasks[selected]
+    return cros.get(entry)~=(t and t.name or "") or cros.get(note)~=(t and t.note or "")
+end
+local function select_task(i)
+    pending_nav=nil;selected=i
+    local t=i and tasks[i]
+    if t then inputs(t.name,t.note) else inputs() end
+end
+local function all_visible()
+    local out={}
+    if mode=="tasks" then
+        for i,t in ipairs(tasks) do if visible(t) then out[#out+1]=i end end
+    else
+        for i,n in ipairs(names) do if n~="-" then out[#out+1]=i end end
+    end
+    return out
+end
+local function reveal(i)
+    local out=all_visible()
+    for j,k in ipairs(out) do if i==k then page=math.floor((j-1)/PAGE)+1;return end end
+end
+local function redraw(message)
+    local labels=mode=="tasks" and task_buttons or list_buttons
+    for i=1,6 do cros.button_title(i,labels[i]) end
+    if problem then
+        cros.text("To Do | Data unavailable")
+        cros.checklist_items({},{},{},0,false,false,"No data loaded",false)
+        cros.status(problem);return
+    end
+    local out=all_visible()
+    local pages=math.max(1,math.ceil(#out/PAGE))
+    page=math.max(1,math.min(page,pages))
+    visible_rows={}
+    local titles,details,marks,highlights={}, {}, {}, {}
+    local highlighted=0
+    for j=(page-1)*PAGE+1,math.min(page*PAGE,#out) do
+        local i=out[j]
+        visible_rows[#visible_rows+1]=i
+        if mode=="tasks" then
+            local t=tasks[i]
+            titles[#titles+1]=t.name;details[#details+1]=t.note
+            marks[#marks+1]=t.done;highlights[#highlights+1]=t.high
+            if selected==i then highlighted=#titles end
+        else
+            titles[#titles+1]=names[i];details[#details+1]=i==active and "Current list" or ""
+            marks[#marks+1]=false;highlights[#highlights+1]=false
+            if list_edit==i then highlighted=#titles end
+        end
+    end
+    local caption=(#out==0 and (mode=="tasks" and "No tasks in this view" or "No lists")) or
+        string.format("%d-%d of %d",(page-1)*PAGE+1,math.min(page*PAGE,#out),#out)
+    cros.checklist_items(titles,details,marks,highlighted,page>1,page<pages,caption,mode=="tasks",highlights)
+    if mode=="tasks" then
+        local done=0
+        for _,t in ipairs(tasks) do if t.done then done=done+1 end end
+        cros.text(string.format("%s | %d open | %d done | %s",names[active],#tasks-done,done,filters[filter]))
+        cros.status(message or "Tap circle to complete; tap task to edit its note, then Save.")
+    else
+        cros.text("Task Lists | Tap a list to open")
+        cros.status(message or "Tap any list to open. New List, Rename and Delete Empty manage lists.")
+    end
+end
+local function clone_tasks()
+    local out={}
+    for i,t in ipairs(tasks) do out[i]={name=t.name,note=t.note,done=t.done,high=t.high} end
+    return out
+end
+local function clone_names()
+    local out={}
+    for i=1,MAX_LISTS do out[i]=names[i] end
+    return out
+end
+local function same_file(file,snapshot)
+    local lines=cros.asset_lines(file)
+    return lines and #lines<=MAX_TASKS*2+1 and state_of(lines)==snapshot
+end
+local function disk_changed()
+    problem="Task data changed or unavailable. Reopen To Do; no changes saved."
+    redraw()
+end
+local function save_tasks(next_tasks)
+    if not same_file("state.txt",index_snapshot) or not same_file(path(active),list_snapshot) then disk_changed();return false end
+    local lines={LIST_MAGIC}
+    for _,t in ipairs(next_tasks) do
+        lines[#lines+1]=(t.done and "1" or "0").."|"..(t.high and "1" or "0").."|"..t.name
+        lines[#lines+1]="N|"..t.note
+    end
+    local state=state_of(lines)
+    if not cros.state_save(state,active) then cros.status("Save failed. Previous tasks kept. Check EXT Disk.");return false end
+    tasks,list_snapshot=next_tasks,state
+    return true
+end
+local function save_names(next_names)
+    if not same_file("state.txt",index_snapshot) then disk_changed();return false end
+    local lines={INDEX_MAGIC}
+    for i=1,MAX_LISTS do lines[#lines+1]=next_names[i] end
+    local state=state_of(lines)
+    if not cros.state_save(state) then cros.status("Save failed. Previous list names kept.");return false end
+    names,index_snapshot=next_names,state;return true
+end
+local function valid_name(name,except)
+    if name=="-" or not valid_text(name,MAX_NAME,false) then return false end
+    for i,n in ipairs(names) do if i~=except and n~="-" and n:lower()==name:lower() then return false end end
+    return true
+end
+local function task_values()
+    local name,detail=clean(cros.get(entry)),cros.get(note)
+    if not valid_text(name,MAX_TEXT,false) or not valid_text(detail,MAX_TEXT,true) then
+        cros.status("Enter a task (1-96 bytes) and optional note (up to 96 bytes).");return nil
+    end
+    return name,detail
+end
+local function open_list(i,data,snap)
+    if not data then cros.status("Cannot read this list. Previous list retained.");return false end
+    active,tasks,list_snapshot=i,data,snap
+    mode,filter,page="tasks",1,1
+    list_intent,list_edit,pending_delete=nil,nil,nil
+    select_task(nil);redraw("Opened "..names[i]..".");return true
+end
+local function allow_navigation(destination)
+    if task_dirty() and pending_nav~=destination then
+        pending_nav=destination
+        cros.status("Unsaved task or note. Tap again to discard edits, or tap Save/Add.")
+        return false
+    end
+    pending_nav=nil;return true
+end
+local function task_action(i)
+    if i~=4 then pending_delete=nil end
+    if i~=6 then pending_nav=nil end
+    if i==6 then
+        if not allow_navigation("lists") then return end
+        mode,page="lists",1;list_intent,list_edit=nil,nil;inputs();redraw();return
+    elseif i==5 then
+        filter,page=filter%3+1,1;redraw();return
+    elseif i==1 then
+        if #tasks>=MAX_TASKS then cros.status("List full (32 tasks). Delete a finished task.");return end
+        local name,detail=task_values();if not name then return end
+        local next_tasks=clone_tasks()
+        next_tasks[#next_tasks+1]={name=name,note=detail,done=false,high=false}
+        if save_tasks(next_tasks) then
+            if filter==3 then filter=2 end
+            reveal(#tasks);select_task(nil);redraw("Task added and saved.")
+        end
+        return
+    end
+    if not selected or not tasks[selected] then cros.status("Tap the task row first.");return end
+    local n=selected
+    local next_tasks=clone_tasks()
+    if i==2 then
+        local name,detail=task_values();if not name then return end
+        next_tasks[n].name,next_tasks[n].note=name,detail
+        if save_tasks(next_tasks) then select_task(n);redraw("Task and note saved.") end
+    elseif i==3 then
+        next_tasks[n].high=not next_tasks[n].high
+        if save_tasks(next_tasks) then redraw("Priority saved.") end
+    elseif i==4 then
+        if pending_delete~=n then pending_delete=n;cros.status("Tap Delete again to remove this task and note.");return end
+        pending_delete=nil;table.remove(next_tasks,n)
+        if save_tasks(next_tasks) then select_task(nil);redraw("Task deleted and saved.") end
+    end
+end
+local function list_action(i)
+    if i==6 or i==5 then
+        mode,page="tasks",1;if i==5 then filter=filter%3+1 end
+        list_intent,list_edit,pending_delete=nil,nil,nil;select_task(nil);redraw();return
+    elseif i==4 then
+        list_intent,list_edit,pending_delete=nil,nil,nil;inputs();redraw();return
+    elseif i==1 then
+        local name=clean(cros.get(entry))
+        if not valid_name(name,0) then cros.status("Enter a unique list name, up to 32 bytes.");return end
+        local slot
+        for j,n in ipairs(names) do if n=="-" then slot=j;break end end
+        if not slot then cros.status("Eight lists already exist. Delete an empty list first.");return end
+        local data,snap=read_list(slot)
+        if not data or #data~=0 then cros.status("Unused list file missing or not empty. No data overwritten.");return end
+        local next_names=clone_names();next_names[slot]=name
+        if save_names(next_names) then open_list(slot,data,snap) end
+        return
+    elseif i==2 then
+        if list_intent~="rename" or not list_edit then
+            list_intent,list_edit="rename",nil;inputs();redraw("Tap the list you want to rename.");return
+        end
+        local name=clean(cros.get(entry))
+        if not valid_name(name,list_edit) then cros.status("Enter a unique list name, up to 32 bytes.");return end
+        local next_names=clone_names();next_names[list_edit]=name
+        if save_names(next_names) then list_intent,list_edit=nil,nil;inputs();redraw("List renamed and saved.") end
+    elseif i==3 then
+        if list_intent~="delete" or not list_edit then
+            list_intent,list_edit="delete",nil;inputs();redraw("Tap an empty list to remove it.");return
+        end
+        local n=list_edit
+        if n==active then cros.status("Open another list before removing this one.");return end
+        local data=read_list(n)
+        if not data or #data~=0 then cros.status("Only empty, readable lists can be removed.");return end
+        local next_names=clone_names();next_names[n]="-"
+        if save_names(next_names) then list_intent,list_edit=nil,nil;inputs();redraw("Empty list removed.") end
+    end
+end
+local function check_event(event,row)
+    if problem then redraw();return end
+    pending_delete=nil
+    if event~=1 then pending_nav=nil end
+    if event==3 or event==4 then
+        page=page+(event==3 and -1 or 1);redraw();return
+    end
+    local i=visible_rows[row];if not i then return end
+    if mode=="tasks" then
+        if event==2 then
+            local next_tasks=clone_tasks();next_tasks[i].done=not next_tasks[i].done
+            if save_tasks(next_tasks) then redraw(next_tasks[i].done and "Task completed." or "Task reopened.") end
+        elseif event==1 then
+            if not allow_navigation(i) then return end
+            if selected==i then select_task(nil) else select_task(i) end
+            redraw(selected and "Edit task or note, then tap Save. Tap selected task again to clear." or "Type a new task and note, then Add.")
+        end
+    elseif event==1 then
+        if list_intent=="rename" then
+            list_edit=i;inputs(names[i],"");redraw("Enter the new list name, then tap Rename.")
+        elseif list_intent=="delete" then
+            if i==active then cros.status("Open another list before removing this one.");return end
+            local data=read_list(i)
+            if not data or #data~=0 then cros.status("Only empty, readable lists can be removed.");return end
+            list_edit=i;redraw("Tap Delete Empty again to confirm removal.")
+        else
+            if not same_file("state.txt",index_snapshot) then disk_changed();return end
+            local data,snap=read_list(i);open_list(i,data,snap)
+        end
+    end
+end
+cros.checklist(check_event)
+for i=1,6 do
+    cros.button(task_buttons[i],function()
+        if problem then redraw();return end
+        if mode=="tasks" then task_action(i) else list_action(i) end
+    end)
+end
+names,index_snapshot=read_index()
+if not names then problem="Cannot load the list index. Back up your todo folder."
+else
+    for i,n in ipairs(names) do if n~="-" then active=i;break end end
+    if not active then problem="No named lists found."
+    else
+        tasks,list_snapshot=read_list(active)
+        if not tasks then problem="Cannot load the task list. Keep its backup." end
+    end
+end
+redraw()

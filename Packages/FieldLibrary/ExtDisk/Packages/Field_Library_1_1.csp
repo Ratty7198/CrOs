@@ -1,0 +1,195 @@
+CSP/2
+id=field-library
+name=Field Library
+version=1.1
+runtime=lua
+assets=read
+state=local
+---
+-- CroS Field Library. Data remains on Ext Disk; no native app registration.
+cros.text("Ext Disk | Offline library")
+local query=cros.input("Search reference library...","")
+local groups={"First Aid","Water","Shelter","Fire","Food","Navigation","Weather","Communications","Vehicles","Hygiene","Manuals","Favourites","Other"}
+local E={search=1,home=2,reload=3,all=4,group=5,item=6,list_previous=7,list_next=8,page_previous=9,page_next=10,favourite=11}
+local entries,buckets,categoryMap,favourites={},{},{},{}
+local chosen,heading={}, ""
+local selected,first,page=0,1,1
+local article,articleText=nil,""
+local currentGroup=0
+local loaded=false
+local catalogError=""
+local ROWS=7
+
+-- Retain all articles, including categories not named in the home design.
+-- Original category names are still visible and searchable.
+local hints={"manual","fm 21","fm21","first aid","medical","medicine","injur","hygiene","sanitation","water","hydrat","shelter","fire","food","forag","cooking","navigat","map","weather","climate","communicat","radio","signal","vehicle","transport"}
+local hintGroups={11,11,11,1,1,1,1,10,10,2,2,3,4,5,5,5,6,6,7,7,8,8,8,9,9}
+local function groupFor(category)
+  if categoryMap[category] then return categoryMap[category] end
+  local g=hintGroups[cros.first_match(category,hints)] or 13
+  categoryMap[category]=g
+  return g
+end
+
+local function key(e)
+  return e[2].."\t"..e[3]
+end
+local function favouriteList()
+  local result={}
+  for _,e in ipairs(entries) do
+    if favourites[key(e)] then result[#result+1]=e end
+  end
+  return result
+end
+
+local function home()
+  chosen,article,articleText={},nil,""
+  selected,first,page=0,1,1
+  local names,counts={},{}
+  local count=12
+  if #buckets[13]>0 then count=13 end
+  for i=1,count do
+    names[i]=groups[i]
+    counts[i]= i==12 and #favouriteList() or #buckets[i]
+  end
+  cros.browser_home(names,counts)
+  if loaded then cros.status(#entries.." articles | Select a category")
+  else cros.status(catalogError~="" and catalogError or "No catalogue found. Copy the reference pack to Ext Disk.") end
+end
+
+local function loadCatalogue()
+  chosen,article,articleText={},nil,""
+  entries,buckets,categoryMap,favourites={},{},{},{}
+  for i=1,13 do buckets[i]={} end
+  loaded=false
+  local lines,err=cros.asset_lines("catalog.txt")
+  if not lines or lines[1]~="CROS-FIELD-LIBRARY/1" or (#lines-1)%4~=0 or #lines>961 then
+    catalogError=err or "Invalid reference catalogue. Check Ext Disk."
+    home()
+    return
+  end
+  for i=2,#lines,4 do
+    local id,cat,title=lines[i],lines[i+1],lines[i+2]
+    local pages=tonumber(lines[i+3])
+    if #id>0 and #id<=16 and #cat>0 and #cat<=60 and #title>0 and #title<=80 and pages and pages>=1 and pages<=999 and pages==math.floor(pages)
+       and not cros.contains(title,"\t") and not cros.contains(cat,"\t") then
+      local e={id,cat,title,pages,groupFor(cat)}
+      entries[#entries+1]=e
+      local list=buckets[e[5]]
+      list[#list+1]=e
+    end
+  end
+  loaded=true
+  catalogError=""
+  local state=cros.asset_lines("state.txt")
+  favourites={}
+  if state then
+    for _,line in ipairs(state) do
+      if #line<=142 then favourites[line]=true end
+    end
+  end
+  home()
+end
+
+local function render()
+  local rows={}
+  local last=math.min(first+ROWS-1,#chosen)
+  for i=first,last do rows[#rows+1]=chosen[i][3] end
+  local highlight=0
+  if selected>=first and selected<=last then highlight=selected-first+1 end
+  local range=#chosen==0 and "0" or first.."-"..last.."/"..#chosen
+  local title,info,body="", "", "Select an article from the list."
+  local marked,prev,nextPage=false,false,false
+  if #chosen==0 then body="No articles in this view." end
+  if currentGroup==12 and #chosen==0 then body="No favourites yet. Open an article and select Add favourite." end
+  if article then
+    title=article[3]
+    info=article[2].." | Page "..page.." of "..article[4]
+    body=articleText
+    marked=favourites[key(article)]==true
+    prev=page>1
+    nextPage=page<article[4]
+  end
+  cros.browser_list(heading,rows,highlight,range,title,info,marked,first>1,last<#chosen,prev,nextPage)
+  cros.document(body)
+  cros.status(article and ("Page "..page.." of "..article[4]) or (#chosen.." articles"))
+end
+
+local function showList(list,name,group)
+  chosen,heading,currentGroup=list,name,group or 0
+  selected,first,page=0,1,1
+  article,articleText=nil,""
+  render()
+end
+
+local function readPage()
+  if not article then return end
+  local file="articles/"..article[1].."/"..string.format("%03d",page)..".txt"
+  local content,err=cros.asset(file)
+  if content and #content<=4096 then
+    articleText=content
+  else
+    articleText="Cannot open this page.\n"..(err or "Page exceeds the reader limit.")
+  end
+  render()
+end
+
+local function search()
+  local term=cros.get(query)
+  if term=="" then showList(entries,"All articles",0) return end
+  local results={}
+  for _,e in ipairs(entries) do
+    if cros.contains(e[3],term) or cros.contains(e[2],term) or cros.contains(groups[e[5]],term) then
+      results[#results+1]=e
+    end
+  end
+  showList(results,"Search results",0)
+end
+
+local function toggleFavourite()
+  if not article then return end
+  local id=key(article)
+  local old=favourites[id]
+  favourites[id]=not old or nil
+  local lines,seen={},{}
+  for _,e in ipairs(entries) do
+    local k=key(e)
+    if favourites[k] and not seen[k] then
+      lines[#lines+1]=k
+      seen[k]=true
+    end
+  end
+  local payload=table.concat(lines,"\n")
+  local ok,err
+  if #payload<=4096 then ok,err=cros.state_save(payload) else err="Favourites storage is full." end
+  if not ok then
+    favourites[id]=old
+    render()
+    cros.status(err or "Favourite could not be saved.")
+    return
+  end
+  if currentGroup==12 and old then showList(favouriteList(),"Favourites",12) else render() end
+  cros.status(old and "Favourite removed" or "Favourite saved")
+end
+
+local function action(event,index)
+  if event==E.search then search()
+  elseif event==E.home then home()
+  elseif event==E.reload then loadCatalogue()
+  elseif event==E.all then showList(entries,"All articles",0)
+  elseif event==E.group then
+    if index==12 then showList(favouriteList(),"Favourites",12)
+    elseif buckets[index]~=nil then showList(buckets[index],groups[index],index) end
+  elseif event==E.item then
+    local i=first+index-1
+    if chosen[i] then selected=i;article=chosen[i];page=1;readPage() end
+  elseif event==E.list_previous then first=math.max(1,first-ROWS);render()
+  elseif event==E.list_next then if first+ROWS<=#chosen then first=first+ROWS end;render()
+  elseif event==E.page_previous and article then page=math.max(1,page-1);readPage()
+  elseif event==E.page_next and article then page=math.min(article[4],page+1);readPage()
+  elseif event==E.favourite then toggleFavourite()
+  end
+end
+
+cros.browser(query,action)
+loadCatalogue()

@@ -1,0 +1,33 @@
+# Local build products; release binaries belong in GitHub Releases.
+/build/
+/.build/
+**/.pio/
+*.elf
+*.map
+*.o
+*.a
+*.bin
+*.hex
+*.uf2
+*.pyc
+__pycache__/
+.DS_Store
+
+# Private/device data, not distributable firmware configuration.
+.env
+.env.*
+secrets.h
+credentials.h
+wifi_config.h
+*.pem
+*.key
+*.wad
+*.WAD
+*.rom
+*.ROM
+*.gba
+*.gb
+*.gbc
+/Private/
+/DeviceBackup/
+/LocalData/

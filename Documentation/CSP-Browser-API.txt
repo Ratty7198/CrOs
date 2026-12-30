@@ -1,0 +1,47 @@
+CroS V5.9.62 - Library browser API (CSP/2 Lua)
+=============================================
+
+The existing generic rows/buttons/document API is unchanged.
+
+cros.browser(input_id, callback)
+  Enable a touch catalogue at launch after creating exactly one input
+  with cros.input(). Do not create ordinary cros.button controls or
+  enable the older document layout first. The callback receives two
+  integers: event number and one-based item index.
+  Events: 1 Search, 2 Contents, 3 Reload, 4 All, 5 Category, 6 Article,
+          7 Earlier list, 8 Later list, 9 Previous page, 10 Next page,
+          11 Favourite toggle.
+  For Category/Article, index identifies the currently visible item.
+  For the other events index is 1 and may be ignored.
+
+cros.browser_home(labels, counts)
+  Two arrays of equal length (1..16). Each category label is <=32 bytes,
+  count is 0..999. Draws the category grid.
+
+cros.browser_list(heading, items, selected, range, title, page,
+                  favourite, list_previous, list_next,
+                  page_previous, page_next)
+  Draws a split list+reader. items is an array of 0..7 titles
+  (each <=96 bytes). selected is 0 for none or 1..#items.
+  heading/title/page are <=96 bytes, range <=64 bytes.
+  An empty title disables the favourite control.
+  Boolean page/list availability controls which arrows are enabled.
+  Use cros.document(text) for the article body (<=4096 bytes).
+  cros.text and cros.status render the footer and status respectively.
+
+cros.first_match(text, literals)
+  Returns the 1-based first matching case-insensitive literal, or 0.
+  Text <=1024 bytes, at most 32 nonempty literals (<=96 bytes each).
+  No patterns, regex, or unbounded native loops.
+
+OPTIONAL LOCAL STATE
+--------------------
+With metadata assets=read and state=local, cros.state_save(text) becomes
+available, only during button/browser callbacks, once per callback.
+It writes valid UTF-8 text of <=4096 bytes to the app's own fixed
+/CroS/AppData/<package-id>/state.txt file using temporary+backup files.
+Returns true or nil,error. The data directory must already exist.
+Read state via cros.asset("state.txt") or cros.asset_lines("state.txt").
+There is no access to arbitrary path writes, other packages' state, NVS,
+network, or hardware. Existing packages without state=local cannot write.
+The installer shows the additional local-state capability.
