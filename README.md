@@ -6,7 +6,7 @@ CroS is an original embedded desktop project for the ESP32-P4, inspired by the s
 
 ## Release status
 
-The first public beta is being prepared. The latest development revision is V5.9.85; a public version number has not yet been finalised. The owner's actual development sketch is now included with original public-release replacement artwork. All 89 host regression groups passed. The public-artwork sketch has compiled and the exported firmware candidate passed offline image and partition verification. Hardware testing and release approval are pending. There is no downloadable firmware release yet.
+The first public beta is being prepared. The latest development revision is V5.9.85; the first planned public release is v0.1.0-beta. The owner's actual development sketch is now included with original public-release replacement artwork. All 89 host regression groups passed. The public-artwork sketch has compiled and the exported firmware candidate passed offline image and partition verification. The owner reports that the candidate runs on the CrowPanel, but the boot screen and icons need further work. The final artwork, anonymised rebuild and release approval are pending. There is no downloadable firmware release yet.
 
 ## Target hardware
 

@@ -1,6 +1,6 @@
 # Firmware candidate verification
 
-Development revision V5.9.85 — pre-release verification only. The owner exported the public-artwork sketch before the Arduino sketch folder was renamed to CrOs. The rename changed no firmware file contents.
+Development revision V5.9.85 — pre-release verification only. Planned public version: v0.1.0-beta. The owner exported the public-artwork sketch before the Arduino sketch folder was renamed to CrOs. The rename changed no firmware file contents.
 
 ## Build configuration observed in the export
 
@@ -30,6 +30,6 @@ The merged export is 16,777,216 bytes (16 MiB), and its base address is 0x0. Eve
 - Candidate merged image SHA-256 (not a released asset):
   `58fc07a77929763f9cf0bc9e1c88c0ca49bed634afefe155fcf9543aeaa4cd67`
 
-This establishes the candidate's offline consistency, not that the panel, touch, networking or first-time blank-flash initialization have been tested. The raw build archive contains debug artifacts and local diagnostic source paths; it is not being published. Confirm the final binary and hardware operation before tagging or distributing a release.
+This establishes the candidate's offline consistency, not that the panel, touch, networking or first-time blank-flash initialization have been tested. The raw build archive contains debug artifacts and local diagnostic source paths; it is not being published. The owner subsequently confirmed testing the candidate on the CrowPanel, but reported that the boot screen and icons are not correct. The owner requested a rebuild with anonymised source paths. The current candidate will not be distributed; review the final artwork and revalidate the rebuilt firmware before tagging or distributing a release.
 
 See the [official ESP32-P4 esptool flashing guide](https://docs.espressif.com/projects/esptool/en/latest/esp32p4/esptool/flashing-firmware.html) for the serial flashing tool.
