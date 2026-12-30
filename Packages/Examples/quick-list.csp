@@ -1,0 +1,37 @@
+CSP/2
+id=quick-list
+name=Quick List
+version=1.0
+runtime=lua
+---
+cros.text("Keep three quick reminders while the app is open.")
+local entry = cros.input("New reminder", "")
+local slots = {}
+for i = 1, 3 do
+    slots[i] = cros.label("Reminder " .. i, "-")
+end
+local tasks = {}
+local function redraw()
+    for i = 1, 3 do
+        cros.set(slots[i], tasks[i] or "-")
+    end
+    cros.status(#tasks .. " of 3 reminders")
+end
+cros.button("Add", function()
+    local item = cros.get(entry)
+    if item == "" then cros.status("Type a reminder first."); return end
+    if #tasks == 3 then cros.status("List is full."); return end
+    table.insert(tasks, item)
+    cros.set(entry, "")
+    redraw()
+end)
+cros.button("Remove last", function()
+    table.remove(tasks)
+    redraw()
+end)
+cros.button("Clear all", function()
+    tasks = {}
+    cros.set(entry, "")
+    redraw()
+end)
+redraw()

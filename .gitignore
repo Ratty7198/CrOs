@@ -31,3 +31,6 @@ wifi_config.h
 /Private/
 /DeviceBackup/
 /LocalData/
+
+# Machine-specific compiler path remapping option
+/Firmware/CrOs/build_opt.h

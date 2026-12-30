@@ -1,12 +1,12 @@
-# CroS
+# CrOs
 
-**A lightweight, system 7 homage desktop environment for the Elecrow CrowPanel Advance 10.1.**
+**A lightweight retro-inspired desktop environment for the Elecrow CrowPanel Advance 10.1.**
 
 CroS is an original embedded desktop project for the ESP32-P4, inspired by the simplicity of early graphical desktop environments. It runs using Arduino and LVGL, without a general-purpose operating system. It is not Apple system software and is not affiliated with Apple or Elecrow.
 
 ## Release status
 
-The first public beta is being prepared. The latest development revision is V5.9.85; a public version number has not yet been finalised. The source snapshot and flashable firmware will be added after verification against the working CrowPanel. There is no downloadable firmware release yet.
+**v0.1.0-beta** is the first public source milestone, based on development revision V5.9.85 plus the automatic battery-status fix. The owner-approved original branding and icons are retained. All 89 host regression groups passed, and the owner confirmed the automatic battery icon on the development CrowPanel. The clean rebuilt application and full-flash image passed offline checks, including the removal of local compiler diagnostic paths. The verified firmware will be distributed via [GitHub Releases](https://github.com/Ratty7198/CrOs/releases). See [firmware verification](Documentation/Firmware-Candidate.md) for the exact checksum and beta limitations.
 
 ## Target hardware
 
@@ -21,7 +21,7 @@ The first public beta is being prepared. The latest development revision is V5.9
 
 The development unit is the 10.1-inch V1.3 model. Other panel sizes, board revisions and peripherals are not assumed compatible.
 
-## Features in development
+## Features
 
 - Windowed desktop, system settings, taskbar, accessibility options, calendar and alerts.
 - File Manager, INT/EXT storage, Disk Usage, Trash, screenshots and system backups.
@@ -29,7 +29,7 @@ The development unit is the 10.1-inch V1.3 model. Other panel sizes, board revis
 - Media, notes and productivity utilities, weather and games.
 - CSP packages installed to external SD storage, including Lua-based applications.
 
-These features describe the ongoing development project, not a guarantee of compatibility or a completed release. Some network and hardware features still require verification.
+This is early beta software. Some network and hardware features are experimental and may require additional configuration. Back up important data and report reproducible issues.
 
 ## CSP applications
 
@@ -38,21 +38,21 @@ These features describe the ongoing development project, not a guarantee of comp
 | [To Do](Packages/ToDo/) | 1.1 | Touch checklist, separate named lists and notes saved to SD. |
 | [Field Library](Packages/FieldLibrary/) | 1.1 | Offline reader for locally imported, legally obtained text collections. |
 
-These packages are available for review while the firmware release is prepared. They require the appropriate CroS runtime and cannot run directly on a blank ESP32.
+These optional packages can be installed separately from the desktop. They require the appropriate CroS runtime and cannot run directly on a blank ESP32.
 
 ## Repository
 
-- [Firmware](Firmware/) — verified Arduino sketch and hardware configuration to be added.
+- [Firmware](Firmware/) — Arduino sketch and real hardware/partition configuration.
 - [Documentation](Documentation/) — installation status, user guide and CSP developer guide.
 - [Packages](Packages/) — optional CSP applications, independent of the firmware.
 - [Tools](Tools/) — desktop-side preparation tools.
-- [Screenshots](Screenshots/) — verified images of the running device to be added.
+- Screenshots of the running device will be added as beta testing continues.
 - [Changelog](CHANGELOG.md) and [Roadmap](ROADMAP.md).
 
 ## Installation
 
-See [installation preparation](Documentation/Installation.md). The eventual first release will provide a verified flashable binary and instructions for the target board. Do not flash unverified files or partition images.
+See [installation](Documentation/Installation.md), [build configuration](Documentation/Build.md) and [artwork notes](Documentation/Artwork.md). The initial firmware asset is a single 16 MiB merged flash image. The full image is for first installation only and overwrites internal storage. Use only the verified release image for the supported board.
 
 ## Licence
 
-The project uses the repository's [GPL-3.0 licence](LICENSE). Third-party libraries, artworks and imported content retain their applicable licence terms. The release will include relevant notices and attribution. Commercial game ROMs, WADs, reference collections and private user data are not bundled.
+The project uses the repository's [GPL-3.0 licence](LICENSE). Third-party libraries, artworks and imported content retain their applicable licence terms. See [third-party notices](Documentation/Third-Party.md) for provenance and remaining dependency documentation. Commercial game ROMs, WADs, reference collections and private user data are not bundled.

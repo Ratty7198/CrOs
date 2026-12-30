@@ -20,4 +20,4 @@ Copy the contents of `ExtDisk/` to the root of the FAT32 SD card, merging folder
 
 Eight named lists, up to 32 tasks per list, up to 96 UTF-8 bytes each for titles and notes. Every list is stored in its own file on the SD card, with `state.txt` holding list names. Old version-1 list files remain readable; saving a list upgrades it to the version-2 notes format. If rolling back to To Do 1.0, use your old-format backup.
 
-The checked-in starter files are empty and contain no private data. Custom icon assets will be added after the artwork attribution review.
+The checked-in starter files are empty and contain no private data. The starter directory includes the original public-release To Do icon. On an upgrade, copy the new CSP and optional icon only; retain all existing list files.

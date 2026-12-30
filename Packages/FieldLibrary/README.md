@@ -18,4 +18,4 @@ python3 Tools/prepare_field_library.py "/path/to/extracted/collection" --output 
 
 Merge the generated CroS folder with the SD card root **only after backing up existing Field Library data**. The catalogue and article pages are stored under `/CroS/AppData/field-library/`. The app supports categories, search, paged reading and saved favourites. The converter does not fetch content or supply medical/survival guidance of its own. Refer to authoritative sources for safety-critical information.
 
-Custom icon assets will be included after the artwork attribution review.
+The original public-release book icon is included under ExtDisk/CroS/AppData/field-library/icon.csi. Merge just this file into your existing data folder.

@@ -1,0 +1,9 @@
+Modified native engine source from alexkid77/ESP32P4DOOM:
+https://github.com/alexkid77/ESP32P4DOOM
+revision b808177bcb1fc76eb48072fbaa0643966faea376
+Original Doom source: id Software; DoomGeneric and Chocolate Doom contributors.
+See individual source copyright notices and LICENSE.txt.
+CroS modifications (2026-12-27): platform adapter, managed memory and error handling,
+WAD caching, DMA-staged file access, save location, 320x200 RGB565 output, PPA/private
+software scaling, no audio. The complete modified engine and integration sources
+are provided with this update. No WAD or other game data is included.
